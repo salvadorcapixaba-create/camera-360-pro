@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Câmera 360 Pro</title>
+<style>
+body{background:#101010;color:white;font-family:Arial;text-align:center;padding:25px}
+button{background:#00c853;color:white;border:0;padding:18px;margin:10px;border-radius:12px;font-size:18px}
+video{width:100%;border-radius:15px}
+</style>
+</head>
+<body>
+<h1>📷 Câmera 360 Pro</h1>
+<video id="camera" autoplay playsinline></video>
+<br>
+<button onclick="iniciar()">ABRIR CÂMERA</button>
+<button onclick="capturar()">FOTOGRAFAR</button>
+<canvas id="foto" style="width:100%"></canvas>
+<script>
+let stream;
+async function iniciar(){
+try{
+stream=await navigator.mediaDevices.getUserMedia({
+video:{facingMode:"environment"},
+audio:false
+});
+document.getElementById("camera").srcObject=stream;
+}catch(e){alert("Não foi possível acessar a câmera. Verifique a permissão.");}
+}
+function capturar(){
+let v=document.getElementById("camera");
+let c=document.getElementById("foto");
+if(!v.videoWidth)return alert("Abra a câmera primeiro.");
+c.width=v.videoWidth;
+c.height=v.videoHeight;
+c.getContext("2d").drawImage(v,0,0);
+}
+</script>
+</body>
+</html>
