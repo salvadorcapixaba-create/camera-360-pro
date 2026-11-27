@@ -31,11 +31,6 @@ class MainActivity : CameraActivity() {
  private lateinit var rtspInput: EditText
  private var player: ExoPlayer? = null
 
- override fun onCreate(savedInstanceState: Bundle?) {
-  super.onCreate(savedInstanceState)
-  buildInterface()
- }
-
  private fun buildInterface() {
   root = LinearLayout(this).apply {
    orientation = LinearLayout.VERTICAL
@@ -46,14 +41,12 @@ class MainActivity : CameraActivity() {
    text = "◉  CAMERA 360 PRO"; textSize = 20f; setTextColor(Color.WHITE)
    gravity = Gravity.CENTER_VERTICAL; setPadding(4, 8, 4, 12)
   }, LinearLayout.LayoutParams(-1, 52))
-
   previewContainer = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
   usbPreview = AspectRatioTextureView(this)
   wifiPlayerView = PlayerView(this).apply { useController = true; visibility = View.GONE }
   previewContainer.addView(usbPreview, FrameLayout.LayoutParams(-1, -1))
   previewContainer.addView(wifiPlayerView, FrameLayout.LayoutParams(-1, -1))
   root.addView(previewContainer, LinearLayout.LayoutParams(-1, 0, 1f))
-
   status = TextView(this).apply {
    text = "USB: conecte uma câmera UVC/OTG"; textSize = 13f
    setTextColor(Color.LTGRAY); setPadding(4, 10, 4, 10)
@@ -70,7 +63,6 @@ class MainActivity : CameraActivity() {
   root.addView(rtspInput, LinearLayout.LayoutParams(-1, 52))
   root.addView(actionButton("CONECTAR STREAM WI-FI") { connectWifi() }, LinearLayout.LayoutParams(-1, 48))
   root.addView(actionButton("PARAR VÍDEO") { stopWifi() }, LinearLayout.LayoutParams(-1, 44))
-  setContentView(root)
  }
 
  private fun actionButton(label: String, action: () -> Unit) = Button(this).apply {
@@ -123,7 +115,10 @@ class MainActivity : CameraActivity() {
   wifiPlayerView.player = null; status.text = "Vídeo parado"
  }
 
- override fun getRootView(inflater: android.view.LayoutInflater, container: ViewGroup?): View = root
+ override fun getRootView(inflater: android.view.LayoutInflater, container: ViewGroup?): View {
+  if (!::root.isInitialized) buildInterface()
+  return root
+ }
  override fun getCameraView(): IAspectRatio = usbPreview
  override fun getCameraViewContainer(): ViewGroup = previewContainer
  override fun getGravity(): Int = Gravity.TOP
